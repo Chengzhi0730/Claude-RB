@@ -1,0 +1,17 @@
+# TeamSpirit 勤怠自動打刻 cron 設定例
+#
+# 使い方:
+#   crontab -e  でこの内容を追記する
+#
+# 前提:
+#   - /path/to/venv/bin/python は実際の venv パスに変更すること
+#   - /path/to/Claude-RB は実際のリポジトリパスに変更すること
+#   - .env ファイルに SF_USERNAME / SF_PASSWORD を設定しておくこと
+#
+# 動作:
+#   - 出勤: 毎平日 9:00 に起動 → スクリプト内でランダムに 0〜30 分待機して打刻
+#   - 退勤: 毎平日 19:00 に起動 → スクリプト内でランダムに 0〜120 分待機して打刻
+#   - 土日・祝日は自動的にスキップ
+
+0 9  * * 1-5  cd /path/to/Claude-RB && /path/to/venv/bin/python attendance.py clock-in  >> attendance.log 2>&1
+0 19 * * 1-5  cd /path/to/Claude-RB && /path/to/venv/bin/python attendance.py clock-out >> attendance.log 2>&1
