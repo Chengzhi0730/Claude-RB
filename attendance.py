@@ -34,6 +34,22 @@ TEAMSPIRIT_URL = "https://teamspirit-6632.lightning.force.com/lightning/n/teamsp
 SALESFORCE_LOGIN_URL = "https://login.salesforce.com"
 
 # 出勤・退勤ボタンのセレクタ候補（TeamSpirit バージョンにより異なる場合あり）
+def _chromium_path() -> str | None:
+    """システムにインストール済みの Chromium 実行ファイルを返す"""
+    import glob
+    patterns = [
+        "/opt/pw-browsers/chromium-*/chrome-linux/chrome",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/usr/bin/google-chrome",
+    ]
+    for pattern in patterns:
+        matches = sorted(glob.glob(pattern), reverse=True)
+        if matches:
+            return matches[0]
+    return None
+
+
 CLOCK_IN_SELECTORS = [
     "button:has-text('出勤')",
     "[title='出勤']",
@@ -140,8 +156,8 @@ def record_clock_in(username: str, password: str, wait: bool = True):
         random_sleep_until(9, 0, 30)
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
-        context = browser.new_context()
+        browser = pw.chromium.launch(headless=True, executable_path=_chromium_path())
+        context = browser.new_context(ignore_https_errors=True)
         page = context.new_page()
 
         try:
@@ -176,8 +192,8 @@ def record_clock_out(username: str, password: str, wait: bool = True):
         random_sleep_until(19, 0, 120)
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
-        context = browser.new_context()
+        browser = pw.chromium.launch(headless=True, executable_path=_chromium_path())
+        context = browser.new_context(ignore_https_errors=True)
         page = context.new_page()
 
         try:
